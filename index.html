@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title> مــقــاطــعــة بــولــيــتــو | إدارة الرقابة والتفتيش </title>
+<style>
+:root{
+  --bg:#0f1722; --card:#0b1220; --accent:#0ea5a4; --muted:#9aa4b2; --glass:rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;font-family:Inter, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif}
+body{margin:0;background:linear-gradient(180deg,#071126 0%, #071826 100%);color:#e6eef6;min-height:100vh;padding:28px;display:flex;align-items:flex-start;justify-content:center}
+.wrap{width:100%;max-width:920px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+h1{font-size:20px;margin:0}
+.controls{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type="text"]{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+button{padding:10px 12px;border-radius:8px;border:0;background:var(--accent);color:#012;cursor:pointer;font-weight:600;transition:0.2s}
+button:hover{opacity:0.85}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+.report{background:var(--card);padding:12px;border-radius:10px;margin-top:16px;white-space:pre-wrap;font-family:monospace;color:#e6eef6;min-height:300px;overflow:auto}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>  إنشاء توزيعة رقابية </h1>
+  </header>
+
+  <section class="controls">
+    <div class="row">
+      <input id="idInput" type="text" placeholder="أدخل ID هنا (مثال: 123456789012345678)" />
+      <select id="roleSelect" aria-label="اختر البند"></select>
+      <button id="addBtn">+</button>    
+      <button id="copyAllBtn" class="ghost">نسخ التقرير الكامل</button>
+    </div>
+    <div class="note">أدخل ID ثم اختر البند واضغط +. يمكنك إضافة أكثر من ID لكل بند.</div>
+  </section>
+
+  <div class="report" id="reportBox">لا توجد بيانات بعد</div>
+</div>
+
+<script>
+const ROLES = [
+  "`الموزع :`",
+
+  "`مسؤول الراديو :`",
+
+  "`نائب مسؤول الراديو :`",
+
+  "`المشرفين على الوحدات :`",
+
+  "`لوس :`",
+
+  "`ميناء لوس :`",
+
+  "`ساندي :`",
+
+  "`بوليتو :`",
+
+  "`ميناء بوليتو :`",
+
+  "`جزيرة بوليتو :`",
+
+  "`المطار العسكري :`",
+
+  "`فرسان :`",
+  
+  "`الدعم الفني :`"
+];
+
+const data = {};
+ROLES.forEach(r => data[r] = []);
+
+const roleSelect = document.getElementById('roleSelect');
+const reportBox = document.getElementById('reportBox');
+const idInput = document.getElementById('idInput');
+const addBtn = document.getElementById('addBtn');
+const copyAllBtn = document.getElementById('copyAllBtn');
+
+ROLES.forEach(role => {
+  const opt = document.createElement('option');
+  opt.value = role;
+  opt.textContent = role;
+  roleSelect.appendChild(opt);
+});
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.textContent = msg;
+  Object.assign(el.style,{
+    position:'fixed',left:'50%',transform:'translateX(-50%)',bottom:'34px',
+    background:'#0b1220', color:'#cde', padding:'10px 14px', borderRadius:'10px', zIndex:9999, boxShadow:'0 6px 18px rgba(0,0,0,0.6)'
+  });
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1400);
+}
+
+function render(){
+  let report = '';
+  ROLES.forEach(role => {
+    if(data[role].length===0){
+      report += `${role} :\n`;
+    } else {
+      report += `${role} : ${data[role].map(id=>`<@${id}>`).join(' - ')}\n`;
+    }
+  });
+  reportBox.textContent = report;
+}
+
+addBtn.addEventListener('click',()=>{
+  const raw = idInput.value.trim();
+  if(!raw){ toast('أدخل ID أول'); idInput.focus(); return; }
+  const role = roleSelect.value;
+  data[role].push(raw);
+  idInput.value=''; idInput.focus();
+  render();
+});
+
+idInput.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter'){ addBtn.click(); }
+});
+
+copyAllBtn.addEventListener('click',async()=>{
+  const text = reportBox.textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('تم نسخ التوزيعة بالكامل');
+  }catch(e){
+    prompt('نسخ يدوي - انسخ النص من هنا:',text);
+  }
+});
+
+// رندر أولي
+render();
+</script>
+</body>
+</html>
